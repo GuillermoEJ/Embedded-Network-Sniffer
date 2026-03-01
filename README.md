@@ -271,16 +271,6 @@ Integer overflow protection:
 uint64_t total_bytes;  // 64-bit counter to prevent overflow
 total_bytes += frame_size;
 ```
-
----
-
-## Additional Documentation
-
-- [PLAN_DESARROLLO.md](PLAN_DESARROLLO.md) - Detailed architecture plan
-- [DIAGRAMA_FLUJO_WIRESHARK.md](docs/DIAGRAMA_FLUJO_WIRESHARK.md) - Wireshark validation procedure
-- [Packet Structures](include/packet_structs.h) - Protocol definitions
-- [API Reference](docs/API_REFERENCE.md) - Function documentation
-
 ---
 
 ## Troubleshooting
