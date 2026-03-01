@@ -1,0 +1,210 @@
+# Configuración recomendada de FreeRTOS y ESP-IDF para Network Sniffer
+# Coloca este contenido en sdkconfig o configura a través de menuconfig
+
+# ============================================================================
+# FreeRTOS Configuration
+# ============================================================================
+
+# FreeRTOS: Scheduler Type
+CONFIG_FREERTOS_UNICORE=n
+CONFIG_FREERTOS_SMP=y
+
+# FreeRTOS: Tick Rate (1000 Hz = 1ms tick)
+CONFIG_FREERTOS_HZ=1000
+
+# FreeRTOS: Max Priorities (0-9)
+CONFIG_FREERTOS_MAX_TASK_PRIORITY=10
+
+# FreeRTOS: Stack Size Safety Checks
+CONFIG_FREERTOS_THREAD_LOCAL_STORAGE_POINTERS=1
+CONFIG_FREERTOS_TASK_FUNCTION_WRAPPER=y
+
+# FreeRTOS: Core Affinity (Multi-core)
+CONFIG_FREERTOS_CORE_AFFINITY=y
+CONFIG_FREERTOS_CORE_0_DEFAULT=y
+
+# ============================================================================
+# Memory Configuration
+# ============================================================================
+
+# Total Heap Size: 512 KB (enough for buffers + RTOS structures)
+CONFIG_TOTAL_HEAP_SIZE=524288
+
+# Internal SRAM: Use maximum available (120 KB for code, rest for heap)
+CONFIG_SPIRAM_SUPPORT=n  # Disable external PSRAM (not needed)
+
+# Memory Protection: Enable for safety
+CONFIG_MEMORY_PROTECTION_UNIT=y
+
+# ============================================================================
+# Ethernet Configuration (ESP32 Ethernet)
+# ============================================================================
+
+CONFIG_ETH_ENABLED=y
+CONFIG_ETH_USE_ESP32_EMAC=y
+
+# Ethernet Hardware Interface
+CONFIG_ETH_RMII_CLK_INPUT=y
+CONFIG_ETH_RMII_CLK_GPIO=17
+
+# Ethernet PHY: LAN8720A (common in dev boards)
+CONFIG_ETH_PHY_INTERFACE_RMII=y
+CONFIG_ETH_PHY_ADDR=0
+CONFIG_ETH_PHY_LAN8720=y
+
+#ETH DMA:
+CONFIG_ETH_DMA_RXD0_GPIO=25
+CONFIG_ETH_DMA_RXD1_GPIO=26
+CONFIG_ETH_DMA_TXD0_GPIO=21
+CONFIG_ETH_DMA_TXD1_GPIO=22
+CONFIG_ETH_DMA_TX_EN_GPIO=19
+CONFIG_ETH_DMA_RX_DV_GPIO=27
+CONFIG_ETH_DMA_MDC_GPIO=23
+CONFIG_ETH_DMA_MDIO_GPIO=18
+CONFIG_ETH_DMA_CRS_DV_GPIO=27
+
+# MAC filter
+CONFIG_ETH_PROMISCUOUS_MODE=y  # *** CRÍTICO PARA SNIFFING ***
+
+# ============================================================================
+# WiFi Configuration (if needed for fallback)
+# ============================================================================
+
+CONFIG_ESP32_WIFI_STATIC_RX_BUFFER_NUM=4
+CONFIG_ESP32_WIFI_DYNAMIC_RX_BUFFER_NUM=8
+CONFIG_ESP32_WIFI_STATIC_TX_BUFFER_NUM=8
+
+# ============================================================================
+# Timing and Sleep
+# ============================================================================
+
+# Light sleep disabled (queremos máximo rendimiento)
+CONFIG_PM_ENABLE=n
+
+# High resolution timers
+CONFIG_TIMER_TASK_ENABLE=y
+CONFIG_TIMER_TASK_STACK_DEPTH_WORDS=4096
+
+# ============================================================================
+# Periféricos: UART para Serial Output
+# ============================================================================
+
+# UART0: Debug console
+CONFIG_ESP_CONSOLE_UART=y
+CONFIG_ESP_CONSOLE_UART_NUM=0
+CONFIG_ESP_CONSOLE_UART_BAUDRATE=115200
+
+# UART1: Sniffing output (921600 baud for low-latency)
+# Configurar en código:
+# uart_config_t uart_config = {
+#     .baud_rate = 921600,
+#     .data_bits = UART_DATA_8_BITS,
+#     .parity = UART_PARITY_DISABLE,
+#     .stop_bits = UART_STOP_BITS_1,
+#     .flow_ctrl = UART_HW_FLOWCTRL_DISABLE,
+# };
+
+CONFIG_UART_ISR_IN_IRAM=y
+
+# ============================================================================
+# Logging
+# ============================================================================
+
+CONFIG_LOG_DEFAULT_LEVEL=3  # INFO level
+CONFIG_LOG_MAXIMUM_LEVEL=5  # All levels enabled
+
+# Component logging levels
+CONFIG_LOG_LEVEL_MAIN=3
+CONFIG_LOG_LEVEL_ESP_ETH=2
+CONFIG_LOG_LEVEL_FREERTOS=2
+
+# ============================================================================
+# Bootloader Configuration
+# ============================================================================
+
+CONFIG_BOOTLOADER_LOG_LEVEL=2
+CONFIG_BOOTLOADER_VDDSDIO_BOOST_1_8V=y
+
+# ============================================================================
+# Application Partition
+# ============================================================================
+
+CONFIG_PARTITION_TABLE_CUSTOM=y
+CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions.csv"
+
+# ============================================================================
+# Linker Optimization
+# ============================================================================
+
+CONFIG_COMPILER_OPTIMIZATION_LEVEL_O2=y
+CONFIG_COMPILER_OPTIMIZATION_FLAG_FUNCTION_SECTIONS=y
+CONFIG_COMPILER_OPTIMIZATION_FLAG_DATA_SECTIONS=y
+CONFIG_COMPILER_OPTIMIZATION_ASSERTIONS_ENABLED=y
+
+# ============================================================================
+# Tools and Debugging
+# ============================================================================
+
+# GDB support (for debugging)
+CONFIG_ESP_GDBSTUB_ENABLED=y
+
+# Heap tracing (optional, for memory analysis)
+CONFIG_HEAP_TASK_TRACKING=n  # Disable for production (overhead)
+
+# Stack overflow detection
+CONFIG_FREERTOS_CHECK_STACKOVERFLOW=y
+CONFIG_FREERTOS_CHECK_STACKOVERFLOW_CANARY=y
+
+# ============================================================================
+# SPI Flash Configuration
+# ============================================================================
+
+CONFIG_SPI_FLASH_USES_CACHE=y
+CONFIG_SPI_FLASH_MODE_DIO=y
+
+# ============================================================================
+# OTA (Over-The-Air) Updates (Optional)
+# ============================================================================
+
+CONFIG_APP_ROLLBACK_ENABLE=n
+
+# ============================================================================
+# Sniffing-Specific Configuration
+# ============================================================================
+
+# Promiscuous mode para capturar TODOS los frames
+CONFIG_ETH_PROMISCUOUS_MODE=y
+
+# Usar socket raw para máxima compatibilidad
+CONFIG_ETH_USE_RAW_SOCKET=y  # Not standard, puede necesitar modificación en lwIP
+
+# ============================================================================
+# NOTAS DE CONFIGURACIÓN
+# ============================================================================
+
+# 1. TICK_RATE: 1000 Hz (1ms) es recomendado para RTOS embebido
+#    - Permite scheduling fino entre tareas
+#    - No causa overhead significativo en ESP32 (240 MHz)
+
+# 2. MEMORIA: 512 KB heap es suficiente para:
+#    - Circular buffer: 130 KB
+#    - FreeRTOS TCB + Stack: 25 KB
+#    - Estadísticas y buffers: 30 KB
+#    - Disponible restante: ~300 KB
+
+# 3. ETHERNET:
+#    - CONFIG_ETH_PROMISCUOUS_MODE=y es CRÍTICO
+#    - Sin esta opción, solo verás frames dirigidos al ESP32
+#    - RMII interface requiere GPIO específicas
+
+# 4. PERFORMANCE:
+#    - Deshabilitar sleep modes (CONFIG_PM_ENABLE=n)
+#    - Usar optimización -O2 (CONFIG_COMPILER_OPTIMIZATION_LEVEL_O2=y)
+#    - Habilitar garbage collection de linker (DATA_SECTIONS)
+
+# 5. SERIAL OUTPUT:
+#    - UART0 (115200 baud): Debug y console
+#    - UART1 (921600 baud): Salida del sniffer (bajo overhead)
+#    - Diferente UART evita contención de recursos
+
+# ============================================================================
