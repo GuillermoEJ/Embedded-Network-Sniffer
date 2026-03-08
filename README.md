@@ -1,10 +1,8 @@
-# Embedded Network Sniffer  (ENS)
-
-## Overview
+# Embedded Network 
 
 ENS is my solution for capturing, analyzing, and detecting anomalies in local area network (LAN) traffic using a microcontroller with RTOS (FreeRTOS).
 
-## Key Features
+## Features
 
 - Real-time packet capture: 100-150,000 packets per second with latency <500 microseconds
 - Layer 2/3/4 analysis: Ethernet, IP, TCP, UDP, ICMP
@@ -13,25 +11,6 @@ ENS is my solution for capturing, analyzing, and detecting anomalies in local ar
 - Multi-task RTOS: 3 synchronized tasks with optimized priorities
 - Real-time statistics: JSON, CSV, text formats
 - Hardware independent: ESP32, STM32 support
-
-
-
-## Project Structure
-
-The project includes the following main components:
-
-- include/packet_structs.h: Protocol header definitions (Layer 2/3/4)
-- include/circular_buffer.h: Zero-copy ring buffer API
-- include/rtos_config.h: RTOS task configuration
-- include/traffic_stats.h: Statistics and metrics
-- src/main.c: System initialization
-- src/hw_driver.c: Ethernet driver
-- src/circular_buffer.c: Ring buffer implementation
-- src/task_capture.c: TASK_A packet capture
-- src/task_parser.c: TASK_B protocol parsing
-- src/task_ui.c: TASK_C serial output
-- platform/: Platform-specific configurations for ESP32 and STM32
-- docs/: Additional documentation and validation guides
 
 ## Quick Start
 
@@ -47,7 +26,6 @@ Software requirements:
 - ESP-IDF 5.0 or later (for ESP32)
 - CMake 3.16 or later
 - Python 3.8 or later
-- Git
 - Wireshark (for validation)
 
 ### Building for ESP32
