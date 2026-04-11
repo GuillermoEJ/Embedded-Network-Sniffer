@@ -1,4 +1,4 @@
-# Embedded Network 
+# ESP32-Embedded Network Sniffer 
 
 ENS is my solution for capturing, analyzing, and detecting anomalies in local area network (LAN) traffic using a microcontroller with RTOS (FreeRTOS).
 
